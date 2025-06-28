@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class PlayerLocomotionManager : MonoBehaviour
@@ -6,31 +7,50 @@ public class PlayerLocomotionManager : MonoBehaviour
     private CharacterController characterController;
 
     [Header("Movement Values")]
+    [SerializeField] private float movementSpeedMultiplier;
     private Vector3 movementVectorY;
     private Vector3 movementVectorX;
-    [SerializeField] private float movementSpeedMultiplier;
 
     [Header("Rotation Values")]
+    [SerializeField] private float rotationSpeedMultiplier;
+    [SerializeField] private Transform pivotTransform;
     private float mouseDeltaX;
     private float mouseDeltaY;
     private float xRotation;
-    [SerializeField] private float rotationSpeedMultiplier;
-    [SerializeField] private Transform pivotTransform;
 
+    [Header("Gravity")]
+    [SerializeField] private float defaultGravityAmount;
+    [SerializeField] private float peakJumpGravity;
+    private float currentGravityAmount;
+    private float timeExitFromGround = 1f;
+
+    [Header("Jump Values")]
+    [SerializeField] private float jumpDurationTillPeak;
+    [SerializeField] private float jumpForce;
+    private bool isInAir = false;
 
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        currentGravityAmount = defaultGravityAmount;
     }
     private void Update()
     {
         HandleAllLocomotion();
     }
 
+
     private void HandleAllLocomotion()
     {
         HandleMovement();
         HandleRotation();
+        if(Input.GetKeyDown(KeyCode.Space) && !isInAir)
+        {
+            StartCoroutine(JumpCourotine());
+        }
+        IncreaseTimeExitFromTheGround();
+        ApplyGravity(currentGravityAmount);
+
     }
 
 
@@ -58,6 +78,67 @@ public class PlayerLocomotionManager : MonoBehaviour
         transform.Rotate(Vector2.up, mouseDeltaX * rotationSpeedMultiplier * Time.deltaTime);
         
        
+    }
+
+    private void IncreaseTimeExitFromTheGround()
+    {
+        if(isInAir)
+        {
+            timeExitFromGround += Time.deltaTime;
+        }
+    }
+
+    //ADD GRAVITY TO THE OBJECT
+    private void ApplyGravity(float gravityAmount)
+    {
+        
+        Vector3 gravity = new Vector3(0,-0.5f * gravityAmount * Mathf.Pow(timeExitFromGround,2), 0);
+        characterController.Move(gravity * Time.deltaTime);
+    }
+
+    private IEnumerator JumpCourotine()
+    {
+        isInAir = true;
+        currentGravityAmount = 0;
+
+        float timer = 0;
+
+        Vector3 jumpVector = new Vector3(0, jumpForce, 0);
+
+        while(timer < jumpDurationTillPeak && Input.GetKey(KeyCode.Space))
+        {
+            characterController.Move(jumpVector);
+            timer += Time.deltaTime;
+            yield return null;
+        }
+
+        currentGravityAmount = peakJumpGravity;
+        
+        StopCoroutine(JumpCourotine());
+    }
+
+    private void EndJump()
+    {
+        isInAir = false;
+        currentGravityAmount = defaultGravityAmount;
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if(other.CompareTag("Jumpable"))
+        {
+            EndJump();
+            Debug.Log("a");
+            timeExitFromGround = 1;
+        }
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if(other.CompareTag("Jumpable"))
+        {
+            isInAir = true;
+        }
     }
 
 }
