@@ -29,6 +29,9 @@ public class PlayerLocomotionManager : MonoBehaviour
     [SerializeField] private float jumpForce;
     private bool isInAir = false;
 
+    
+    
+
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
@@ -128,7 +131,6 @@ public class PlayerLocomotionManager : MonoBehaviour
         if(other.CompareTag("Jumpable"))
         {
             EndJump();
-            Debug.Log("a");
             timeExitFromGround = 1;
         }
     }
