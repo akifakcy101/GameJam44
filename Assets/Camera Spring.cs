@@ -17,14 +17,17 @@ public class CameraSpring : MonoBehaviour
         springVelocity = Vector3.zero;
     }
 
-    private void Update()
+    private void LateUpdate()
     {
+        transform.localPosition = Vector3.zero;
+
         Spring(ref springPosition, ref springVelocity, transform.position, halfLife, frequency, Time.deltaTime);
 
         Vector3 localSpringPosition = springPosition - transform.position;
         float springHeight = Vector3.Dot(localSpringPosition, Camera.main.transform.up);
 
         transform.localEulerAngles = new Vector3(-springHeight * angularDisplacement, 0f, 0f);
+        transform.localPosition = localSpringPosition * linearDisplacement;
     }
 
     public void Spring(ref Vector3 current, ref Vector3 velocity, Vector3 target, float dampingRatio, float angularFrequency, float timeStep)

@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class PlayerLocomotionManager : MonoBehaviour
 {
+    [HideInInspector] public static PlayerLocomotionManager instance;
+
     [Header("Character Controller")]
     private CharacterController characterController;
 
@@ -36,12 +38,25 @@ public class PlayerLocomotionManager : MonoBehaviour
     {
         characterController = GetComponent<CharacterController>();
         currentGravityAmount = defaultGravityAmount;
+
+        if(instance == null )
+        {
+            instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
     private void Update()
     {
         HandleAllLocomotion();
     }
 
+    public Vector2 GetTheMovementInputs()
+    {
+        return new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+    }
 
     private void HandleAllLocomotion()
     {
