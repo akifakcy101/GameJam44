@@ -31,7 +31,18 @@ public class PlayerLocomotionManager : MonoBehaviour
     [SerializeField] private float jumpForce;
     private bool isInAir = false;
 
+    [Header("Slide Values")]
+    [SerializeField] private float flatPlaneFriction;
+    private float AccelerattionFriction = 0f;
+    [SerializeField] private float DeaccelerationFriction;
+    private float currentFriction;
+    //1.Normal vektörüne dahil olmayan vektörü bul
+    //2.Normal vektörüne dahil olmayaný karþýlaþtýrma vektörü olarak baz al
+    //3.forward vektörünün karþýlaþtýrma vektörü olan tarafýný al
+    //4.aralarýndaki dot 0 dan büyükse karakter eðimden aþaðý bakýyordur küçükse eðimden yukarý bakýyordur
     
+    //Yatay Eðimde Sürtünme mgCosa * Sürtünme Sabiti
+    //Kazanýlacak Ývme ise mgSina 
     
 
     private void Awake()
@@ -42,6 +53,7 @@ public class PlayerLocomotionManager : MonoBehaviour
         if(instance == null )
         {
             instance = this;
+            
         }
         else
         {
@@ -53,11 +65,14 @@ public class PlayerLocomotionManager : MonoBehaviour
         HandleAllLocomotion();
     }
 
+    //THIS FUNCTION SEND THE INPUT VALUES TO THE CAMERA SCRIPTS 
     public Vector2 GetTheMovementInputs()
     {
         return new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
     }
 
+
+    //WE ARE GATHERING ALL LOCOMOTION FUNCTIONS HERE
     private void HandleAllLocomotion()
     {
         HandleMovement();
@@ -71,6 +86,11 @@ public class PlayerLocomotionManager : MonoBehaviour
 
     }
 
+    private void OnDrawGizmos()
+    {
+        Debug.DrawRay(transform.position,new Vector3(transform.forward.x,0,0), Color.black);
+        Debug.DrawRay(transform.position, new Vector3(0, 0, transform.forward.z), Color.yellow);
+    }
 
     //HANDLE THE MOVEMENT 
     private void HandleMovement()
@@ -98,6 +118,7 @@ public class PlayerLocomotionManager : MonoBehaviour
        
     }
 
+    //WHEN OUT FEETS NOT TOUCHING THE GROUND TIMER WILL INCREASE AND APPLY THE SELECTED FORCE TO OUR PLAYER
     private void IncreaseTimeExitFromTheGround()
     {
         if(isInAir)
@@ -114,8 +135,12 @@ public class PlayerLocomotionManager : MonoBehaviour
         characterController.Move(gravity * Time.deltaTime);
     }
 
-    private IEnumerator JumpCourotine()
+
+    //CONTROL THE JUMP PHYSIC FROM THE BELOW COUROTINE
+    private IEnumerator JumpCourotine(Vector3? additionalForce = null)
     {
+        Vector3 force = additionalForce ?? Vector3.zero;
+
         isInAir = true;
         currentGravityAmount = 0;
 
@@ -125,7 +150,7 @@ public class PlayerLocomotionManager : MonoBehaviour
 
         while(timer < jumpDurationTillPeak && Input.GetKey(KeyCode.Space))
         {
-            characterController.Move(jumpVector);
+            characterController.Move(jumpVector + force);
             timer += Time.deltaTime;
             yield return null;
         }
@@ -135,11 +160,25 @@ public class PlayerLocomotionManager : MonoBehaviour
         StopCoroutine(JumpCourotine());
     }
 
+    //WHEN THE JUMP ENDS THIS FUNCTION WILL WORK
     private void EndJump()
     {
         isInAir = false;
         currentGravityAmount = defaultGravityAmount;
     }
+
+
+    private void CalculateTheFriction()
+    {
+        RaycastHit hit;
+        if(Physics.Raycast(transform.position,-transform.up,out hit,10))
+        {
+            Vector3 unusedVectorDir = Vector3.Cross(new Vector3(hit.normal.x, 0, hit.normal.z), new Vector3(0, hit.normal.y, 0));
+            Vector3 compareDir = Vector3.Dot(Vector3.forward, unusedVectorDir) == 1 || Vector3.Dot(Vector3.forward, unusedVectorDir) == -1 ? new Vector3(0,0,transform.forward.z) : new Vector3(transform.forward.x,0,0);
+            float slopeCos = Vector3.Dot(new Vector3(hit.normal.x, 0, hit.normal.z), compareDir);
+        }
+    }
+
 
     private void OnTriggerEnter(Collider other)
     {
