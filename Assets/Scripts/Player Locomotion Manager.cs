@@ -30,19 +30,11 @@ public class PlayerLocomotionManager : MonoBehaviour
     [SerializeField] private float jumpDurationTillPeak;
     [SerializeField] private float jumpForce;
     private bool isInAir = false;
+    private bool isJumping = false;
 
-    [Header("Slide Values")]
-    [SerializeField] private float flatPlaneFriction;
-    private float AccelerattionFriction = 0f;
-    [SerializeField] private float DeaccelerationFriction;
-    private float currentFriction;
-    //1.Normal vektörüne dahil olmayan vektörü bul
-    //2.Normal vektörüne dahil olmayaný karþýlaþtýrma vektörü olarak baz al
-    //3.forward vektörünün karþýlaþtýrma vektörü olan tarafýný al
-    //4.aralarýndaki dot 0 dan büyükse karakter eðimden aþaðý bakýyordur küçükse eðimden yukarý bakýyordur
-    
-    //Yatay Eðimde Sürtünme mgCosa * Sürtünme Sabiti
-    //Kazanýlacak Ývme ise mgSina 
+    [Header("Coyote Jump")]
+    [SerializeField] private float coyoteJumpDuration;
+    private bool canCoyoteJump;
     
 
     private void Awake()
@@ -141,11 +133,13 @@ public class PlayerLocomotionManager : MonoBehaviour
     {
         Vector3 force = additionalForce ?? Vector3.zero;
 
+        canCoyoteJump = false;
         isInAir = true;
         currentGravityAmount = 0;
 
         float timer = 0;
 
+        isJumping = true;
         Vector3 jumpVector = new Vector3(0, jumpForce, 0);
 
         while(timer < jumpDurationTillPeak && Input.GetKey(KeyCode.Space))
@@ -155,9 +149,28 @@ public class PlayerLocomotionManager : MonoBehaviour
             yield return null;
         }
 
+        isJumping = false;
         currentGravityAmount = peakJumpGravity;
-        
+        canCoyoteJump = true;
         StopCoroutine(JumpCourotine());
+    }
+
+    private IEnumerator CoyoteJump(Vector3? additionalForce = null)
+    {
+        Vector3 force = additionalForce ?? Vector3.zero;
+        float timer = 0;
+        while(timer < coyoteJumpDuration)
+        {
+            if(Input.GetKey(KeyCode.Space) && canCoyoteJump)
+            {
+                StartCoroutine(JumpCourotine(force));
+                canCoyoteJump = false;
+                StopCoroutine(CoyoteJump());
+                yield break;
+            }
+            timer += Time.deltaTime;
+            yield return null;
+        }
     }
 
     //WHEN THE JUMP ENDS THIS FUNCTION WILL WORK
@@ -168,16 +181,6 @@ public class PlayerLocomotionManager : MonoBehaviour
     }
 
 
-    private void CalculateTheFriction()
-    {
-        RaycastHit hit;
-        if(Physics.Raycast(transform.position,-transform.up,out hit,10))
-        {
-            Vector3 unusedVectorDir = Vector3.Cross(new Vector3(hit.normal.x, 0, hit.normal.z), new Vector3(0, hit.normal.y, 0));
-            Vector3 compareDir = Vector3.Dot(Vector3.forward, unusedVectorDir) == 1 || Vector3.Dot(Vector3.forward, unusedVectorDir) == -1 ? new Vector3(0,0,transform.forward.z) : new Vector3(transform.forward.x,0,0);
-            float slopeCos = Vector3.Dot(new Vector3(hit.normal.x, 0, hit.normal.z), compareDir);
-        }
-    }
 
 
     private void OnTriggerEnter(Collider other)
@@ -193,6 +196,8 @@ public class PlayerLocomotionManager : MonoBehaviour
     {
         if(other.CompareTag("Jumpable"))
         {
+            
+          if(!isJumping) StartCoroutine(CoyoteJump());
             isInAir = true;
         }
     }
