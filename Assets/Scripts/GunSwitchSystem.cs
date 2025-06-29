@@ -8,7 +8,7 @@ public class GunSwitchSystem : MonoBehaviour
     public List<GameObject> guns;
     public List<Sprite> crosshairs;
     public Image cross;
-    public int activeGuns = 0; // 0=NoGun , 1=Pistol , 2=Pistol+Rifle , 3=Pistol+Rifle+Shotgun
+    public int activeGuns = 0; // 0=NoGun , 1=Pistol , 2=Pistol+Rifle , 3=Pistol+Rifle+Shotgun , 4=Pistol+Shotgun , 5=Shotgun+Rifle , 6=Rifle , 7=Shotgun
     public int currentGun = 0; // 0=Empty , 1=Pistol , 2=Rifle , 3=Shotgun 
 
     void Start()
@@ -48,7 +48,7 @@ public class GunSwitchSystem : MonoBehaviour
 
     public void SwitchWithKeyboard()
     {
-        if (Input.GetKeyDown(KeyCode.Alpha1) && activeGuns >= 1)
+        if (Input.GetKeyDown(KeyCode.Alpha1) && (activeGuns == 1 || activeGuns == 2 || activeGuns == 3 || activeGuns == 4))
         {
             if (currentGun - 1 == 0)
             {
@@ -61,7 +61,7 @@ public class GunSwitchSystem : MonoBehaviour
 
         }
 
-        else if (Input.GetKeyDown(KeyCode.Alpha2) && activeGuns >= 2)
+        else if (Input.GetKeyDown(KeyCode.Alpha2) && (activeGuns == 2 || activeGuns == 3 || activeGuns == 4 || activeGuns == 5 || activeGuns == 6))
         {
             if (currentGun - 2 == 0)
             {
@@ -73,7 +73,7 @@ public class GunSwitchSystem : MonoBehaviour
             }
         }
 
-        else if (Input.GetKeyDown(KeyCode.Alpha3) && activeGuns >= 3)
+        else if (Input.GetKeyDown(KeyCode.Alpha3) && (activeGuns == 3 || activeGuns == 4 || activeGuns == 5 || activeGuns == 7))
         {
             if (currentGun - 3 == 0)
             {
@@ -90,9 +90,45 @@ public class GunSwitchSystem : MonoBehaviour
     {
         if (activeGuns != 0)
         {
-            if (Input.mouseScrollDelta.y > 0)
+            if (Input.mouseScrollDelta.y < 0)
             {
-                if (activeGuns == 3)
+                if (activeGuns == 7)
+                {
+                    switch (currentGun)
+                    {
+                        case 0: currentGun = 3; break;
+                        case 3: currentGun = 0; break;
+                    }
+                }
+                else if (activeGuns == 6)
+                {
+                    switch (currentGun)
+                    {
+                        case 0: currentGun = 2; break;
+                        case 2: currentGun = 0; break;
+
+                    }
+                }
+                else if (activeGuns == 5)
+                {
+                    switch (currentGun)
+                    {
+                        case 0: currentGun = 2; break;
+                        case 2: currentGun = 3; break;
+                        case 3: currentGun = 0; break;
+
+                    }
+                }
+                else if (activeGuns == 4)
+                {
+                    switch (currentGun)
+                    {
+                        case 0: currentGun = 1; break;
+                        case 1: currentGun = 3; break;
+                        case 3: currentGun = 0; break;
+                    }
+                }
+                else if (activeGuns == 3)
                 {
                     switch (currentGun)
                     {
@@ -100,6 +136,7 @@ public class GunSwitchSystem : MonoBehaviour
                         case 1: currentGun = 2; break;
                         case 2: currentGun = 3; break;
                         case 3: currentGun = 0; break;
+
                     }
                 }
                 else if (activeGuns == 2)
@@ -123,9 +160,45 @@ public class GunSwitchSystem : MonoBehaviour
                 }
 
             }
-            else if (Input.mouseScrollDelta.y < 0)
+            else if (Input.mouseScrollDelta.y > 0)
             {
-                if (activeGuns == 3)
+                if (activeGuns == 7)
+                {
+                    switch (currentGun)
+                    {
+                        case 0: currentGun = 3; break;
+                        case 3: currentGun = 0; break;
+                    }
+                }
+                else if (activeGuns == 6)
+                {
+                    switch (currentGun)
+                    {
+                        case 0: currentGun = 2; break;
+                        case 2: currentGun = 0; break;
+
+                    }
+                }
+                else if (activeGuns == 5)
+                {
+                    switch (currentGun)
+                    {
+                        case 0: currentGun = 3; break;
+                        case 2: currentGun = 0; break;
+                        case 3: currentGun = 2; break;
+
+                    }
+                }
+                else if (activeGuns == 4)
+                {
+                    switch (currentGun)
+                    {
+                        case 0: currentGun = 3; break;
+                        case 1: currentGun = 0; break;
+                        case 3: currentGun = 1; break;
+                    }
+                }
+                else if (activeGuns == 3)
                 {
                     switch (currentGun)
                     {
@@ -133,6 +206,7 @@ public class GunSwitchSystem : MonoBehaviour
                         case 1: currentGun = 0; break;
                         case 2: currentGun = 1; break;
                         case 3: currentGun = 2; break;
+
                     }
                 }
                 else if (activeGuns == 2)

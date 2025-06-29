@@ -16,6 +16,6 @@ public class EnemyHealth : MonoBehaviour
 
     private void Update()
     {
-        print(enemyHealth);
+        //print(enemyHealth);
     }
 }
